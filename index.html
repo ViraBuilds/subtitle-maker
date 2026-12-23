@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Browser Subtitle Maker</title>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="hdr">
+<div class="wrap hdr-in">
+<div>
+<h1>Browser Subtitle Maker</h1>
+<p class="sub">Offline SRT/VTT/ASS editor. Free vs Captions Max $29.99/mo &amp; CapCut Pro.</p>
+</div>
+<div class="proj-bar">
+<button type="button" id="btnSample" class="btn sec">Fictional Sample</button>
+<button type="button" id="btnExpJson" class="btn sec">Export JSON</button>
+<label class="btn sec file-btn">Import JSON
+<input type="file" id="impJson" accept=".json,application/json" hidden>
+</label>
+<button type="button" id="btnReset" class="btn dng">Clear</button>
+<span id="saveState" class="badge" aria-live="polite">Saved</span>
+</div>
+</div>
+<div class="wrap warn-ban" role="note">
+<strong>Honest limits:</strong> Not a video editor; does not burn captions into video.
+Without your own key, you bring the transcript or SRT/VTT file.
+</div>
+</header>
+<main class="wrap grid">
+<section class="card" aria-labelledby="hSrc">
+<h2 id="hSrc">1. Transcript / Subtitles</h2>
+<label for="srcTxt">Paste plain transcript or SRT/VTT text</label>
+<textarea id="srcTxt" rows="8" placeholder="Paste transcript, or SRT/VTT cues here..."></textarea>
+<div class="row wrap-row">
+<label class="btn sec file-btn">Upload .txt/.srt/.vtt
+<input type="file" id="fileSrc" accept=".txt,.srt,.vtt,text/plain" hidden>
+</label>
+<button type="button" id="btnParse" class="btn">Parse SRT/VTT</button>
+<button type="button" id="btnClearSrc" class="btn ghost">Clear Text</button>
+</div>
+<fieldset class="box">
+<legend>Auto-split plain transcript</legend>
+<div class="grid2">
+<div><label for="optMaxChars">Max chars / cue</label>
+<input type="number" id="optMaxChars" min="10" max="120" value="42"></div>
+<div><label for="optMaxWords">Max words / cue</label>
+<input type="number" id="optMaxWords" min="2" max="30" value="8"></div>
+<div><label for="optTiming">Timing mode</label>
+<select id="optTiming">
+<option value="wpm">Words per minute</option>
+<option value="duration">Total duration</option>
+</select></div>
+<div><label for="optWpm">Words per minute</label>
+<input type="number" id="optWpm" min="60" max="300" value="150"></div>
+<div><label for="optDur">Total duration (sec)</label>
+<input type="number" id="optDur" min="1" step="0.1" value="60"></div>
+<div><label for="optOffset">Start offset (sec)</label>
+<input type="number" id="optOffset" min="0" step="0.1" value="0"></div>
+</div>
+<button type="button" id="btnSplit" class="btn full">Auto-Split into Cues</button>
+</fieldset>
+<details class="box">
+<summary>Optional: BYO Groq Whisper Transcription</summary>
+<p class="note">Untested by us. Depends entirely on your own key and Groq limits; no free allowance is claimed or verified. Key stays in browser memory only and is sent only to Groq.</p>
+<label for="groqKey">Groq API key</label>
+<input type="password" id="groqKey" autocomplete="off" placeholder="gsk_...">
+<label for="groqAudio">Audio file</label>
+<input type="file" id="groqAudio" accept="audio/*">
+<button type="button" id="btnGroq" class="btn full sec">Transcribe with My Key</button>
+<p id="groqStat" class="note" aria-live="polite"></p>
+</details>
+</section>
+<section class="card" aria-labelledby="hPrev">
+<h2 id="hPrev">2. 9:16 Preview &amp; Style</h2>
+<div class="phone" id="phone">
+<div class="phone-notch" aria-hidden="true"></div>
+<div class="phone-bg" aria-hidden="true">9:16</div>
+<div id="capWrap" class="pos-bottom">
+<div id="capTxt">Your caption preview</div>
+</div>
+</div>
+<div class="row ctr">
+<button type="button" id="btnPlay" class="btn">Play</button>
+<button type="button" id="btnStop" class="btn sec">Stop</button>
+<span id="timeDisp" class="mono" aria-live="polite">00:00.0 / 00:00.0</span>
+</div>
+<label for="seek">Seek timeline</label>
+<input type="range" id="seek" min="0" max="0" step="0.1" value="0">
+<div class="grid2 style-grid">
+<div><label for="stySize">Font size (px)</label>
+<input type="range" id="stySize" min="14" max="44" value="24"></div>
+<div><label for="styPos">Position</label>
+<select id="styPos">
+<option value="bottom">Bottom</option>
+<option value="centre">Centre</option>
+<option value="top">Top</option>
+</select></div>
+<div><label for="styColor">Text colour</label>
+<input type="color" id="styColor" value="#ffffff"></div>
+<div><label for="styBg">Background / highlight</label>
+<input type="color" id="styBg" value="#000000"></div>
+<label class="chk"><input type="checkbox" id="styBold" checked> Bold text</label>
+</div>
+</section>
+<section class="card wide" aria-labelledby="hCues">
+<div class="row between wrap-row">
+<h2 id="hCues">3. Cue Editor <span id="cueCount" class="badge">0 cues</span></h2>
+<div class="row wrap-row">
+<label for="shiftVal" class="sr-only">Shift seconds</label>
+<input type="number" id="shiftVal" step="0.1" value="1" class="shift-in" aria-label="Shift seconds">
+<button type="button" id="btnShiftM" class="btn sec">Shift -</button>
+<button type="button" id="btnShiftP" class="btn sec">Shift +</button>
+<button type="button" id="btnAdd" class="btn">+ Add Cue</button>
+</div>
+</div>
+<div id="valBox" class="val-box" aria-live="polite"></div>
+<div class="tbl-wrap">
+<table class="cue-tbl">
+<thead><tr>
+<th scope="col">#</th><th scope="col">Start (s)</th><th scope="col">End (s)</th>
+<th scope="col">Text</th><th scope="col">Actions</th>
+</tr></thead>
+<tbody id="cueBody"></tbody>
+</table>
+</div>
+<p id="emptyMsg" class="note ctr">No cues yet. Load the fictional sample or auto-split a transcript.</p>
+</section>
+<section class="card wide" aria-labelledby="hExp">
+<h2 id="hExp">4. Export</h2>
+<div class="row wrap-row">
+<button type="button" id="btnSrt" class="btn">Download .SRT</button>
+<button type="button" id="btnVtt" class="btn">Download .VTT</button>
+<button type="button" id="btnAss" class="btn">Download .ASS (Styled)</button>
+<button type="button" id="btnCopy" class="btn sec">Copy SRT</button>
+</div>
+<p id="expStat" class="note" aria-live="polite"></p>
+</section>
+</main>
+<footer class="wrap foot">
+<p>Works offline after load. Autosaves locally in your browser. No account, no tracking.</p>
+</footer>
+</body>
+</html>
